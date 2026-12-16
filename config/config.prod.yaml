@@ -1,0 +1,133 @@
+# Production settings: the same keys as config.yaml, in the same order.
+# Merged over config.yaml when APP_ENV=prod. Edit the values at deployment;
+# when a key is added to or removed from config.yaml, do the same here.
+
+api_prefix: /api
+# Comma-separated browser origins. Outside production any localhost / private-network origin is
+# accepted as well, so the workstation can be opened from another machine on the LAN.
+cors_origins: "http://localhost:8080,http://localhost:5173"
+# Load the demo workspace on startup.
+seed_demo: true
+# Timeout for fetching GetCapabilities from GIS services.
+request_timeout_seconds: 20
+
+# PostgreSQL with the PostGIS extension. The password is POSTGRES_PASSWORD in .env.
+# The bundled container (docker compose --profile bundled-db up -d) matches these defaults.
+# PostgreSQL as seen from inside the backend container.
+#   bundled PostGIS container (--profile bundled-db):  host: postgis
+#   PostgreSQL on the Docker host itself:              host: host.docker.internal
+#   a separate database server:                        host: <its hostname or IP>
+database:
+  host: host.docker.internal
+  port: 5432
+  name: geoworkstation
+  user: geoworkstation
+
+# ----------------------------------------------------------------------------- map
+# internet | offline. Offline uses the local_* endpoints below instead of public servers.
+map_mode: offline   # internet OSM removed from Layers: the street map is the local OSM pack
+default_imagery_provider: osm
+# "ellipsoid" is a perfectly smooth Earth: every elevation reads 0 m and nothing can block a line
+# of sight, so Analysis has nothing to work with. "cesium" needs CESIUM_ION_TOKEN in .env (a free
+# account at https://ion.cesium.com); otherwise point local_terrain_url at your own
+# quantized-mesh tile server.
+# Air-gapped: no Cesium ion terrain. Point local_terrain_url at an internal terrain server instead.
+default_terrain_provider: ellipsoid
+osm_url: https://tile.openstreetmap.org/
+local_wms_url: ""
+local_wmts_url: ""
+local_tms_url: ""
+local_terrain_url: ""
+local_3d_tiles_url: ""
+model_base_url: /models
+
+# GIS service types offered in Add Data.
+enable_wms: true
+enable_wfs: true
+enable_wmts: true
+enable_tms: true
+enable_arcgis: true
+
+# ----------------------------------------------------------------------------- ui
+ui:
+  # Companion applications as header links; see config.yaml for the {lat} {lon} placeholders.
+  apps: []                            # e.g. - {name: Sand table, url: "https://sandtable.example.org/?lat={lat}&lon={lon}"}
+
+  classification: ""
+
+# ----------------------------------------------------------------------------- AI
+# Scenario Studio turns a typed description into tasks with this model. With enabled: false the
+# studio still works and returns a deterministic two-waypoint draft to edit by hand.
+# Coder-tuned models fill the fixed JSON schema far more reliably than general chat models.
+ai:
+  default:
+    provider: ollama                  # ollama | openai (OpenAI, vLLM, any OpenAI-compatible server)
+    enabled: false
+    base_url: http://localhost:11434   # openai: ends in /v1
+    model: qwen3-coder:30b
+    suppress_thinking: true
+    timeout_seconds: 60
+    # For an endpoint that needs a key, add: api_key_env: LLM_API_KEY (the key goes in .env)
+
+  media:                              # media layer (ComfyUI: image, audio, video); not used yet
+    provider: comfyui
+    enabled: false
+    base_url: http://localhost:8188
+
+# ----------------------------------------------------------------------------- geodata
+# Offline data packages from a geodata aggregator (contract docs/contracts/geodata-bundle-v1.md).
+# The processor image verifies and builds them; `python -m app.geodata publish` makes them visible.
+# Guide: docs/GEODATA.md.
+geodata:
+  # URL prefix browsers fetch published terrain / 3D Tiles from. nginx serves it from
+  # data/geodata/layers in production; change it to use another internal static or object server.
+  public_base_url: /geodata
+  # File in config/ with the aggregator's Ed25519 PUBLIC keys. Bundles signed by any other key are
+  # refused. No certificates involved. Template: config/geodata-trust-store.example.json.
+  trust_store: geodata-trust-store.json
+  # Bundles larger than this are refused before anything is extracted.
+  max_bundle_gb: 50
+  # Deepest terrain level built. 13 = ~43 m between samples, about what a 30 m DEM supports.
+  terrain_max_level: 13
+  # Buildings with no height or floor count: "nominal" (a block of nominal_height_m, flagged
+  # height_status=unknown and drawn grey) or "skip" (left out).
+  buildings_unknown_height: nominal
+  buildings_nominal_height_m: 3.0
+  # Size of one building tile in degrees (0.01 = about 1 km).
+  buildings_cell_degrees: 0.01
+  # Data delivered with the installation as the data/bundled folder, served at this prefix: a world
+  # terrain (NOAA ETOPO 2022, ellipsoidal) and NASA Blue Marble imagery, so a fresh air-gapped
+  # install has a usable globe before any transfer bundle arrives.
+  bundled_base_url: /bundled
+  # Base-maps rows for them. Each is an on/off row; switch it off there rather than deleting it
+  # (a deleted row comes back at the next start while this is true).
+  bundled_world_terrain: true
+  bundled_blue_marble: false   # Blue Marble is the floor (always on, not a row), levels 0-8
+
+# ----------------------------------------------------------------------------- geocoder
+# Place search: set to the internal place index, e.g. http://geocoder.example.org:8080. Empty hides it.
+geocoder:
+  # Base URL of the local place-name index, e.g. http://geocoder.example.org:8080.
+  #
+  # Leave EMPTY and every place-search control hides itself: the search box falls back to finding
+  # layers and bookmarks, and a scenario that names a place still reports it unresolved rather
+  # than guessing a coordinate.
+  #
+  # The browser never calls this address. Requests go to /api/geocode/* on the workstation's own
+  # origin and the backend forwards them, which keeps the address changeable without a frontend
+  # rebuild and keeps CORS out of the picture entirely.
+  url: ""
+
+  # Set false to switch place search off while keeping the address on file.
+  enabled: true
+
+  # ISO 3166-1 alpha-2 codes to bias results towards, comma separated, e.g. "de,ch".
+  # This narrows ranking, it does not filter: a strong match elsewhere still appears.
+  country_codes: ""
+
+  # How many suggestions the dropdown offers while typing.
+  limit: 8
+
+  # Seconds to wait before giving up. A local index answers in well under a second, so a longer
+  # wait almost always means the service is down.
+  timeout_seconds: 6

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Refuse a push that carries a private path, or a tree the release check does not call Ready.
+# Enabled by: git config core.hooksPath .githooks   (.\scripts\dev.ps1 setup sets it)
+# The forbidden words live in config/local/release-words.txt (git-ignored), so this public file
+# never spells them out.
+z=0000000000000000000000000000000000000000
+private='^(config/local/|docs/local/|branding/brand\.local/|scripts/datahost/|_to_delete/|data/bundled/|data/geodata/|data/settings/|\.claude/)|(^|/)(\.env(\.[^/]*)?|CLAUDE\.md|AGENTS\.md)$'
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$z" ] && continue
+  if [ "$remote_sha" = "$z" ]; then range="$local_sha"; else range="$remote_sha..$local_sha"; fi
+  # Every path any pushed commit ever touched, not only the final tree: a file added and then
+  # deleted is still published in the history.
+  bad=$(git log --name-only --format= $range | sort -u | grep -E "$private" | grep -vE '\.example$')
+  if [ -n "$bad" ]; then
+    echo "pre-push: private path(s) in pushed commits:" >&2; echo "$bad" >&2; exit 1
+  fi
+done
+python scripts/release_check.py >&2 || { echo "pre-push: release check failed - fix the content, do not bypass" >&2; exit 1; }

@@ -1,0 +1,113 @@
+# geo-workstation - production deployment
+#
+# Deployment folder:
+#   geo-workstation/
+#     docker-compose.prod.yaml
+#     FIRST_DEPLOYMENT.md              one-time setup on a new target
+#     .env.prod                        from .env.prod.example (secrets: POSTGRES_PASSWORD, ...)
+#     geo-workstation-<timestamp>.tar   images (backend, frontend, postgis)
+#     config/config.yaml, config.prod.yaml
+#     data/models/  data/imports/      3D model catalogue and imports
+#     data/geodata/intake/             transfer bundles from geodata-aggregator (docs/GEODATA.md)
+#     data/bundled/                    world terrain + Blue Marble (copied once; dev.ps1 geodata-bundled)
+#
+# Build host:   .\scripts\dev.ps1 build          -> dist\geo-workstation-<timestamp>.tar
+#               copy docker-compose.prod.yaml, .env.prod.example, config/, data/models/,
+#               FIRST_DEPLOYMENT.md and the .tar
+# New target:   follow FIRST_DEPLOYMENT.md once
+# Install:      docker load -i geo-workstation-<timestamp>.tar
+# Start:        docker compose -f docker-compose.prod.yaml --env-file .env.prod up -d
+#               (add --profile bundled-db to also run the bundled PostGIS database)
+# Check:        docker compose -f docker-compose.prod.yaml ps   (UI: http://<host>:8080)
+# Logs:         docker compose -f docker-compose.prod.yaml logs -f
+# Upgrade:      docker load the new tar, then the Start command again
+# Stop:         docker compose -f docker-compose.prod.yaml down
+# Geodata:      docker compose -f docker-compose.prod.yaml --env-file .env.prod run --rm processor import-intake
+#               docker compose -f docker-compose.prod.yaml --env-file .env.prod exec backend python -m app.geodata publish
+#
+# By default only the application runs (backend + frontend) and the backend connects to the
+# PostgreSQL server named by database.host in config/config.prod.yaml, which needs the PostGIS
+# extension. With --profile bundled-db a PostGIS container runs as well; set database.host to
+# "postgis" then. nginx in the frontend container serves the UI on port 80 (published as 8080)
+# and proxies /api, /ws and /assets/models to the backend.
+
+name: geo-workstation
+
+services:
+  # Optional. Not started unless --profile bundled-db is passed.
+  postgis:
+    profiles: ["bundled-db"]
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: geoworkstation
+      POSTGRES_USER: geoworkstation
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+    volumes:
+      - geoworkstation-postgis:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U geoworkstation -d geoworkstation"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    image: geo-workstation-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env.prod                      # secrets only
+    environment:
+      APP_ENV: prod                    # applies config/config.prod.yaml over config.yaml
+    volumes:
+      # Read-only. Edit config/*.yaml and restart the backend; no rebuild needed.
+      - ./config:/config:ro
+      - ./data/models:/data/models
+      - ./data/imports:/data/imports
+      - ./data/geodata:/data/geodata      # published layers + import status (processor writes, backend publishes)
+      - ./data/bundled:/data/bundled:ro   # data packs: manifests for Base maps, .mbtiles shards nginx cannot read
+    # Lets the container reach a PostgreSQL server running on the Docker host
+    # (database.host: host.docker.internal). Harmless on Docker Desktop, required on Linux.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    image: geo-workstation-frontend
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: /
+        VITE_WS_BASE_URL: ""
+    restart: unless-stopped
+    ports:
+      # host:container - change the left number to move the app.
+      - "8080:80"
+    volumes:
+      # nginx serves terrain tiles and 3D Tiles straight from disk (/geodata/), never through Python.
+      - ./data/geodata/layers:/usr/share/nginx/geodata:ro
+      # Bundled world terrain + imagery, delivered once as a folder instead of inside every image.
+      - ./data/bundled:/usr/share/nginx/bundled:ro
+    depends_on:
+      - backend
+
+  # Geodata processor. Not a service: run on demand to import a transfer bundle (see header).
+  # Separate image so GDAL, numpy and the geoid grid never enter the backend image. No ports, no
+  # database access: it writes data/geodata and the backend's `publish` makes results visible.
+  processor:
+    profiles: ["tools"]
+    image: geo-workstation-processor
+    build:
+      context: .
+      dockerfile: processor/Dockerfile
+    environment:
+      APP_ENV: prod
+    network_mode: none                 # it never needs the network; this proves it
+    volumes:
+      - ./config:/config:ro            # geodata: section + geodata-trust-store.json (public keys)
+      - ./data/geodata:/data/geodata
+
+volumes:
+  geoworkstation-postgis:

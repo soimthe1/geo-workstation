@@ -1,0 +1,43 @@
+# Build context for backend/Dockerfile and frontend/Dockerfile is the repository root
+# (see docker-compose.prod.yaml). Keep local environments, secrets and build output out of it.
+
+# Secrets: never baked into an image. .env.prod reaches the container at run time (env_file).
+.env
+.env.*
+*.env
+**/.env
+**/.env.*
+
+# Configuration is mounted read-only at run time (./config:/config:ro), not baked in.
+config/
+
+# Local environments and caches
+**/node_modules
+**/.venv
+**/venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+frontend/dist
+**/*.tsbuildinfo
+
+# Runtime data. data/demo, data/models and data/thumbnails ARE needed: backend/Dockerfile copies
+# data/ into the image (demo workspace and bundled model catalogue).
+data/imports
+data/geodata
+# a volume at run time (docker-compose.prod.yaml), never baked into an image
+data/bundled
+
+# Build output, archives, docs and tooling
+dist/
+*.tar
+*.zip
+.git
+.gitignore
+.dockerignore
+.vscode
+docs/
+scripts/
+README.md
+FIRST_DEPLOYMENT.md
+docker-compose*.yaml

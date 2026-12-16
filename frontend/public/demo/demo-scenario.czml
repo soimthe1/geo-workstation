@@ -1,0 +1,4 @@
+[
+  {"id":"document","name":"Static Demo Scenario","version":"1.0","clock":{"interval":"2026-08-05T06:00:00Z/2026-08-05T08:30:00Z","currentTime":"2026-08-05T06:00:00Z","multiplier":60,"range":"CLAMPED","step":"SYSTEM_CLOCK_MULTIPLIER"}},
+  {"id":"demo-object","name":"Demo Object","availability":"2026-08-05T06:00:00Z/2026-08-05T08:30:00Z","position":{"epoch":"2026-08-05T06:00:00Z","cartographicDegrees":[0,8.48,47.36,80,3600,8.5417,47.3769,100,4800,8.5417,47.3769,100,9000,8.60,47.33,120],"interpolationAlgorithm":"LAGRANGE","interpolationDegree":1},"orientation":{"velocityReference":"#demo-object#position"},"point":{"pixelSize":12,"color":{"rgba":[76,185,255,255]}},"label":{"text":"Demo Object","fillColor":{"rgba":[255,255,255,255]},"pixelOffset":{"cartesian2":[0,-22]}},"path":{"width":3,"material":{"solidColor":{"color":{"rgba":[76,185,255,220]}}},"trailTime":9000}}
+]

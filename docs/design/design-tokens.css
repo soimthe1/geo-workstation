@@ -1,0 +1,25 @@
+:root {
+  --geo-bg: #07111b;
+  --geo-shell: #0b1723;
+  --geo-panel: #101f2d;
+  --geo-panel-raised: #142737;
+  --geo-border: #294052;
+  --geo-text: #e8f0f6;
+  --geo-muted: #91a4b5;
+  --geo-cyan: #2f9df4;
+  --geo-friendly: #43a5ff;
+  --geo-hostile: #f05252;
+  --geo-warning: #f5ad32;
+  --geo-success: #65c466;
+  --geo-neutral: #a9b4bf;
+  --geo-radius-sm: 4px;
+  --geo-radius-md: 8px;
+  --geo-radius-lg: 12px;
+  --geo-space-1: 4px;
+  --geo-space-2: 8px;
+  --geo-space-3: 12px;
+  --geo-space-4: 16px;
+  --geo-space-6: 24px;
+  --geo-shadow: 0 8px 24px rgba(0,0,0,.28);
+  --geo-font: Inter, "Segoe UI", Arial, sans-serif;
+}

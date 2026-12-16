@@ -1,0 +1,7 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"name":"Zurich Operations Center","category":"facility","weight":8},"geometry":{"type":"Point","coordinates":[8.5417,47.3769,0]}},
+{"type":"Feature","properties":{"name":"Port of Basel","category":"logistics","weight":6},"geometry":{"type":"Point","coordinates":[7.5926,47.5873,0]}},
+{"type":"Feature","properties":{"name":"Lucerne","category":"city","weight":5},"geometry":{"type":"Point","coordinates":[8.3093,47.0502,0]}},
+{"type":"Feature","properties":{"name":"Bern","category":"city","weight":7},"geometry":{"type":"Point","coordinates":[7.4474,46.9480,0]}},
+{"type":"Feature","properties":{"name":"Zermatt","category":"city","weight":4},"geometry":{"type":"Point","coordinates":[7.7491,46.0207,0]}}
+]}

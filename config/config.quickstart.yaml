@@ -1,0 +1,15 @@
+# Quick start (docker-compose.quickstart.yaml sets APP_ENV=quickstart): merged over config.yaml.
+# Everything runs in containers on one machine with internet access for the base map.
+cors_origins: "http://localhost:8080"
+seed_demo: true
+database:
+  host: postgis
+# Public OpenStreetMap tiles as the base map; NASA Blue Marble (inside the frontend image) is the
+# floor beneath it, so the globe is never empty even offline.
+map_mode: internet
+# Smooth globe until you add terrain: CESIUM_ION_TOKEN in .env + "cesium", or your own server.
+default_terrain_provider: ellipsoid
+geodata:
+  # The bundled world terrain is a separate ~650 MB download (.\scripts\dev.ps1 geodata-bundled);
+  # without it a row would only say "missing". Switch on once data/bundled/terrain-world exists.
+  bundled_world_terrain: false

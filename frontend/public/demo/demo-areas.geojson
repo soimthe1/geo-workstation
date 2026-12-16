@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"name":"Demo Planning Area","type":"planning"},"geometry":{"type":"Polygon","coordinates":[[[8.40,47.30],[8.65,47.30],[8.65,47.45],[8.40,47.45],[8.40,47.30]]]}},
+{"type":"Feature","properties":{"name":"Demo Route","type":"route"},"geometry":{"type":"LineString","coordinates":[[7.45,46.95],[7.75,47.10],[8.05,47.25],[8.54,47.38],[8.70,47.45]]}}
+]}

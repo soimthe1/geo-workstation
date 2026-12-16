@@ -1,0 +1,49 @@
+# geo-workstation - development
+#
+# Only the optional bundled PostGIS database. The backend and the frontend run on the host with
+# .\scripts\dev.ps1 start, which also starts this container when config/config.yaml points at a
+# local database (database.host: localhost) and nothing is listening on its port yet.
+#
+# If you already operate PostgreSQL, do not use this file: install the PostGIS extension into that
+# server and run .\scripts\dev.ps1 db-init. PostGIS is an extension of PostgreSQL, not a separate
+# product, so no second instance is needed.
+#
+# The service sits behind a Compose profile, so a bare `docker compose up` will not start it and
+# `docker compose pull` will not download the image. Start it explicitly:
+#
+#   docker compose --profile bundled-db up -d      (or .\scripts\dev.ps1 db)
+#   docker compose --profile bundled-db stop       (or .\scripts\dev.ps1 db-stop)
+#
+# It publishes port 5432, so stop any other PostgreSQL server on 5432 first. The password comes
+# from POSTGRES_PASSWORD in .env and only takes effect when the volume is created the first time.
+
+name: geo-workstation
+
+services:
+  postgis:
+    profiles: ["bundled-db"]
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: geoworkstation
+      POSTGRES_USER: geoworkstation
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-geoworkstation}
+    ports:
+      - "5432:5432"
+    volumes:
+      - geoworkstation-postgis-dev:/var/lib/postgresql/data
+
+  # Optional street map: draws data/bundled/osm-planet (OpenStreetMap planet) as map tiles, labels
+  # included, entirely offline. The app reaches it through the Vite proxy at /streetmap. Prepare the
+  # folder once with: python -m geoimport streetmap-config data/bundled/osm-planet
+  #   docker compose --profile streetmap up -d      (or .\scripts\dev.ps1 streetmap)
+  streetmap:
+    profiles: ["streetmap"]
+    image: maptiler/tileserver-gl:v5.6.0
+    command: ["--config", "/data/config.json"]
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./data/bundled/osm-planet:/data:ro
+
+volumes:
+  geoworkstation-postgis-dev:

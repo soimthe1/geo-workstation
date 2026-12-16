@@ -1,0 +1,73 @@
+# Geo Workstation - quick start. One command, everything built from source, nothing to configure:
+#
+#   docker compose -f docker-compose.quickstart.yaml up -d --build
+#   open http://localhost:8080          (GW_PORT=9090 docker compose ... to use another port)
+#
+# Includes its own PostGIS and the demo workspace. The database password is generated on first
+# start and kept in the "secrets" volume; nothing secret is in any file. Data lives in volumes:
+#   docker compose -f docker-compose.quickstart.yaml down       stop, keep data
+#   docker compose -f docker-compose.quickstart.yaml down -v    stop and delete everything
+# Optional: CESIUM_ION_TOKEN=... in a .env file next to this one for world terrain.
+
+name: geo-workstation-quickstart
+
+services:
+  # Writes a random database password once; later starts find it and leave it alone.
+  secrets:
+    image: postgis/postgis:17-3.5
+    entrypoint: ["sh", "-c", "test -s /secrets/postgres_password || (tr -dc A-Za-z0-9 </dev/urandom | head -c 32 > /secrets/postgres_password && chmod 444 /secrets/postgres_password)"]
+    volumes:
+      - secrets:/secrets
+
+  postgis:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: geoworkstation
+      POSTGRES_USER: geoworkstation
+      POSTGRES_PASSWORD_FILE: /secrets/postgres_password
+    volumes:
+      - db:/var/lib/postgresql/data
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U geoworkstation -d geoworkstation"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    restart: unless-stopped
+    environment:
+      APP_ENV: quickstart                         # applies config/config.quickstart.yaml
+      POSTGRES_PASSWORD_FILE: /secrets/postgres_password
+      CESIUM_ION_TOKEN: ${CESIUM_ION_TOKEN:-}
+    volumes:
+      - ./config:/config:ro
+      - secrets:/secrets:ro
+      - models:/data/models                       # seeded from the image on first start
+    depends_on:
+      postgis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args: {VITE_API_BASE_URL: /, VITE_WS_BASE_URL: "", VITE_TEST_HOOKS: "${GW_TEST_HOOKS:-}"}   # GW_TEST_HOOKS=1: browser suites
+    restart: unless-stopped
+    ports:
+      - "${GW_PORT:-8080}:80"
+    depends_on:
+      backend: {condition: service_healthy}
+
+volumes:
+  secrets:
+  db:
+  models:

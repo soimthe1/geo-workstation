@@ -1,0 +1,115 @@
+{
+  "name": "Alpine rescue exercise",
+  "description": "A helicopter searches below the Matterhorn while a ground team climbs from Zermatt and a drone patrols the valley.",
+  "start_time": "2026-06-01T08:00:00Z",
+  "end_time": "2026-06-01T09:30:00Z",
+  "entities": [
+    {
+      "id": "heli-1",
+      "name": "Rescue helicopter",
+      "side": "blue",
+      "group": "Air",
+      "asset_type": "helicopter",
+      "tasks": [
+        {
+          "type": "start_at",
+          "at": {
+            "latitude": 46.0207,
+            "longitude": 7.7491,
+            "altitude": 1700
+          }
+        },
+        {
+          "type": "move_to",
+          "to": {
+            "latitude": 45.98,
+            "longitude": 7.67,
+            "altitude": 3600
+          },
+          "speed_kph": 180
+        },
+        {
+          "type": "orbit",
+          "centre": {
+            "latitude": 45.9763,
+            "longitude": 7.6586
+          },
+          "radius_m": 1500,
+          "minutes": 20,
+          "altitude": 3900
+        },
+        {
+          "type": "move_to",
+          "to": {
+            "latitude": 46.0207,
+            "longitude": 7.7491,
+            "altitude": 1700
+          },
+          "speed_kph": 180
+        }
+      ]
+    },
+    {
+      "id": "team-1",
+      "name": "Ground team",
+      "side": "blue",
+      "group": "Ground",
+      "asset_type": "truck",
+      "tasks": [
+        {
+          "type": "start_at",
+          "at": {
+            "latitude": 46.0207,
+            "longitude": 7.7491
+          }
+        },
+        {
+          "type": "move_to",
+          "to": {
+            "latitude": 45.992,
+            "longitude": 7.714
+          },
+          "speed_kph": 4
+        },
+        {
+          "type": "hold",
+          "minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "drone-1",
+      "name": "Valley drone",
+      "side": "blue",
+      "group": "Air",
+      "asset_type": "fixed-wing",
+      "tasks": [
+        {
+          "type": "start_at",
+          "at": {
+            "latitude": 46.0207,
+            "longitude": 7.7491,
+            "altitude": 2200
+          }
+        },
+        {
+          "type": "patrol",
+          "between": [
+            {
+              "latitude": 46.0207,
+              "longitude": 7.7491,
+              "altitude": 2200
+            },
+            {
+              "latitude": 46.09,
+              "longitude": 7.776,
+              "altitude": 2200
+            }
+          ],
+          "laps": 3,
+          "speed_kph": 70
+        }
+      ]
+    }
+  ]
+}

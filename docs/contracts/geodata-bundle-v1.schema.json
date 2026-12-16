@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "geodata-bundle-1",
+  "title": "geodata-bundle manifest, contract 1.x",
+  "type": "object",
+  "required": ["contract", "contract_version", "bundle_id", "bundle_type", "sequence", "previous_sequence",
+               "baseline", "created_at", "producer", "aoi", "providers", "files", "report_sha256"],
+  "properties": {
+    "contract": {"const": "geodata-bundle"},
+    "contract_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "bundle_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "bundle_type": {"enum": ["baseline", "delta"]},
+    "sequence": {"type": "integer", "minimum": 1},
+    "previous_sequence": {"type": ["integer", "null"], "minimum": 1},
+    "baseline": {
+      "type": "object",
+      "required": ["baseline_id", "baseline_sequence"],
+      "properties": {
+        "baseline_id": {"type": "string"},
+        "baseline_sequence": {"type": "integer", "minimum": 1}
+      }
+    },
+    "created_at": {"type": "string"},
+    "producer": {
+      "type": "object",
+      "required": ["id", "name", "version"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"},
+        "name": {"type": "string"},
+        "version": {"type": "string"}
+      }
+    },
+    "aoi": {
+      "type": "object",
+      "required": ["name", "bbox", "global"],
+      "properties": {
+        "name": {"type": "string"},
+        "bbox": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+        "global": {"type": "boolean"}
+      }
+    },
+    "providers": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z0-9_]{1,32}$"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["required", "source", "coverage", "dataset_version", "from_state", "to_state", "license", "record_counts"],
+        "properties": {
+          "required": {"type": "boolean"},
+          "source": {"type": "string"},
+          "coverage": {"enum": ["snapshot", "tiles"]},
+          "dataset_version": {"type": "string"},
+          "from_state": {"type": ["object", "null"]},
+          "to_state": {"type": "object"},
+          "license": {
+            "type": "object",
+            "required": ["id", "name", "url", "attribution"],
+            "properties": {
+              "id": {"type": "string"}, "name": {"type": "string"},
+              "url": {"type": "string"}, "attribution": {"type": "string"}
+            }
+          },
+          "tiles": {
+            "type": "object",
+            "required": ["requested", "included", "unchanged", "unavailable", "fallback"]
+          },
+          "record_counts": {
+            "type": "object",
+            "required": ["total"],
+            "properties": {"total": {"type": "integer", "minimum": 0}}
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "provider", "role", "unit", "sha256", "size", "records", "media_type"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^data/[a-z0-9_]{1,32}/[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$"},
+          "provider": {"type": "string"},
+          "role": {"enum": ["data", "notice"]},
+          "unit": {"type": ["string", "null"]},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size": {"type": "integer", "minimum": 0},
+          "records": {"type": "integer", "minimum": 0},
+          "media_type": {"type": "string"},
+          "upstream": {"type": "object"}
+        }
+      }
+    },
+    "report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

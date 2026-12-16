@@ -1,0 +1,65 @@
+[
+  {
+    "id": "fixed-wing",
+    "name": "Fixed-Wing Aircraft",
+    "category": "air",
+    "url": "/models/fixed-wing.glb",
+    "thumbnail": "/thumbnails/aircraft.svg",
+    "scale": 1.0,
+    "boundingRadius": 12.0
+  },
+  {
+    "id": "helicopter",
+    "name": "Helicopter",
+    "category": "rotary-wing",
+    "url": "/models/helicopter.glb",
+    "thumbnail": "/thumbnails/aircraft.svg",
+    "scale": 1.0,
+    "boundingRadius": 9.0
+  },
+  {
+    "id": "truck",
+    "name": "Utility Truck",
+    "category": "vehicle",
+    "url": "/models/truck.glb",
+    "thumbnail": "/thumbnails/vehicle.svg",
+    "scale": 1.0,
+    "boundingRadius": 5.0
+  },
+  {
+    "id": "tank",
+    "name": "Armoured Vehicle",
+    "category": "vehicle",
+    "url": "/models/tank.glb",
+    "thumbnail": "/thumbnails/vehicle.svg",
+    "scale": 1.0,
+    "boundingRadius": 5.0
+  },
+  {
+    "id": "patrol-ship",
+    "name": "Patrol Ship",
+    "category": "maritime",
+    "url": "/models/patrol-ship.glb",
+    "thumbnail": "/thumbnails/vehicle.svg",
+    "scale": 1.0,
+    "boundingRadius": 20.0
+  },
+  {
+    "id": "building",
+    "name": "Building",
+    "category": "structure",
+    "url": "/models/building.glb",
+    "thumbnail": "/thumbnails/building.svg",
+    "scale": 1.0,
+    "boundingRadius": 12.0
+  },
+  {
+    "id": "radar",
+    "name": "Radar Station",
+    "category": "sensor",
+    "url": "/models/radar.glb",
+    "thumbnail": "/thumbnails/object.svg",
+    "scale": 1.0,
+    "boundingRadius": 6.0
+  }
+]

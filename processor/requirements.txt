@@ -1,0 +1,12 @@
+# Python 3.11. The geodata processor ONLY - a separate image (geo-workstation-processor),
+# never installed into the backend or frontend. Every package ships as a binary wheel (rasterio
+# bundles GDAL/PROJ; the image adds only libexpat1). pyproj and pytest are for the tests.
+numpy==2.2.6
+rasterio==1.4.3
+shapely==2.1.1
+pyarrow==19.0.1
+cryptography==44.0.2
+jsonschema==4.23.0
+PyYAML==6.0.2
+pyproj==3.7.1
+pytest==8.4.1

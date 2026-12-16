@@ -1,0 +1,13 @@
+{
+  "keys": [
+    {
+      "key_id": "geoagg-2026-01",
+      "algorithm": "Ed25519",
+      "public_key": "<base64 32-byte public key from `python -m aggregator keygen`>",
+      "status": "active",
+      "not_before": "2026-01-01T00:00:00Z",
+      "not_after": null,
+      "comment": "production aggregator key"
+    }
+  ]
+}

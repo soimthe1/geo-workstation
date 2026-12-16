@@ -1,0 +1,79 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+backend/.coverage
+coverage/
+
+# Node / Vite
+node_modules/
+frontend/.vite/
+*.tsbuildinfo
+# `tsc -b` can emit frontend/vite.config.js, which Vite loads in preference to vite.config.ts
+# and which then silently shadows all build configuration.
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Build output and images (.\scripts\dev.ps1 build writes dist\)
+dist/
+build/
+*.tar
+
+# Logs and local state
+logs/
+*.log
+.dev-pids
+data/imports/*
+!data/imports/.gitkeep
+# imported geodata (bundles, store, built layers) and the processor's geoid grid / venv
+data/geodata/
+processor/grids/
+processor/.venv/
+# Bundled world terrain + Blue Marble (~700 MB): rebuilt from pinned sources by
+# .\scripts\dev.ps1 geodata-bundled (processor/bundled-sources.lock.json + processor/geoimport/bundled.py)
+data/bundled/
+
+# Your own brand (branding/README.md); the public default is branding/brand.example.
+branding/brand.local/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Real env files and keys stay local; templates (*.example) are tracked
+.env
+.env.*
+*.env
+!*.example
+*.pem
+*.key
+*.pfx
+
+# Licensed MIL-STD-2525 artwork. The archive is placed in the repository root by hand and
+# expanded into frontend/public/symbology by `.\scripts\dev.ps1 symbology`. Never committed.
+*.zip
+milstd2525-symbols.zip
+frontend/public/symbology/
+
+# ---- Private to this installation: never published (scripts/release_check.py enforces it) ----
+config/local/
+docs/local/
+scripts/datahost/
+config/geodata-trust-store.json
+_to_delete/
+# AI assistant and tool notes
+CLAUDE.md
+AGENTS.md
+.claude/
+HANDOVER*.md
+handover*
+# Test and build leftovers
+frontend/e2e/out/
+*.egg-info/
+.cache/
+# Settings saved from the UI (Settings > Connections), incl. an API key
+data/settings/
