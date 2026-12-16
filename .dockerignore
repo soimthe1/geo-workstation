@@ -38,6 +38,7 @@ dist/
 .vscode
 docs/
 scripts/
+!scripts/index_symbology.mjs
 README.md
 FIRST_DEPLOYMENT.md
 docker-compose*.yaml

@@ -50,13 +50,18 @@ Without artwork, symbols are drawn by the built-in vector renderer. The frame sh
 status (solid or dashed), echelon marks, headquarters staff, task-force bracket and feint marker
 are all drawn correctly — only the inner function icon is a lettered stand-in.
 
-To get the real icons:
+The real icons are NASA WorldWind's MIL-STD-2525C package,
+[`milstd2525-symbols.zip`](https://worldwind.arc.nasa.gov/milstd2525c/rev1/milstd2525-symbols.zip)
+(21 MB, SHA-256 `69c3c6456a4afc69be457785228755ceb1b9430fbd7e06e4c2d87c101df06079`). It is not
+part of this repository or the published images; each installation fetches its own copy.
 
-1. Copy `milstd2525-symbols.zip` — the package NASA WorldWind ships — into the repository root.
-2. Run `.\scripts\dev.ps1 symbology`.
-3. Reload the browser.
+| How you run it | What to do |
+|---|---|
+| Quick start (`docker-compose.quickstart.yaml`) | Nothing. The image build fetches and checks the zip. Set `GW_SYMBOLOGY_URL=` (empty) to build without it. |
+| Development (`dev.ps1`) | `.\scripts\dev.ps1 symbology`, then reload the browser. It downloads the zip into the repository root when it is not already there. |
+| Air-gapped | Copy the zip into the repository root by hand, run `.\scripts\dev.ps1 symbology`, then build the images: the frontend image takes the unpacked `frontend/public/symbology/` as it is. |
 
-That expands the archive into `frontend/public/symbology/` and runs
+`dev.ps1 symbology` expands the archive into `frontend/public/symbology/` and runs
 `scripts/index_symbology.mjs`, which walks the extracted `icons/`, `fills/`, `frames/` and
 `modifiers/` directories and writes `index.json`. The panel reads that index on load.
 

@@ -115,6 +115,10 @@ docker compose -f docker-compose.quickstart.yaml up -d --build
 Open **http://localhost:8080**: the demo workspace is loaded. Then load the
 [alpine rescue example](examples/README.md) and press play.
 
+The build also fetches NASA WorldWind's MIL-STD-2525C symbol artwork (hash-checked).
+To skip it, start with `GW_SYMBOLOGY_URL= docker compose ...` and symbols use the built-in
+renderer; see [Symbology](docs/SYMBOLOGY.md#installing-the-artwork).
+
 ## Documents
 
 | | |

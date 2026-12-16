@@ -132,7 +132,7 @@ Backend API docs are at <http://localhost:8000/docs>.
 .\scripts\dev.ps1 db-stop    # stop that container (data is kept in a named volume)
 .\scripts\dev.ps1 backend    # FastAPI with hot reload only
 .\scripts\dev.ps1 frontend   # Vite dev server only
-.\scripts\dev.ps1 symbology  # install the MIL-STD-2525 artwork from milstd2525-symbols.zip
+.\scripts\dev.ps1 symbology  # install the MIL-STD-2525 artwork (downloads NASA's zip if not in the root)
 .\scripts\dev.ps1 clean      # remove dist, caches and build info
 ```
 

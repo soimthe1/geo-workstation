@@ -29,9 +29,9 @@
     streetmap-stop  Stop it.
     backend   Run only the FastAPI backend with hot reload on http://localhost:8000
     frontend  Run only the Vite dev server on http://localhost:5173
-    symbology Install the MIL-STD-2525 symbol artwork. Put milstd2525-symbols.zip in the
-              repository root first. Expands it into frontend/public/symbology and writes the
-              index the symbology panel reads. Entirely offline.
+    symbology Install the MIL-STD-2525 symbol artwork. Uses milstd2525-symbols.zip from the
+              repository root, downloading NASA WorldWind's copy (hash-checked) when it is not
+              there. Expands it into frontend/public/symbology and writes the panel's index.
     clean     Remove build output and caches.
     geodata-setup   Create processor\.venv (Python 3.11) with the processor's pinned packages and
                     fetch the EGM2008 geoid grid (checksum-verified) into processor\grids.
@@ -88,6 +88,10 @@ $GeoidGrid       = Join-Path $ProcessorDir 'grids\us_nga_egm08_25.tif'
 # copies it from processor\grids, so the air-gapped side never downloads anything.
 $GeoidUrl    = 'https://cdn.proj.org/us_nga_egm08_25.tif'
 $GeoidSha256 = '4191d471eefebf24091b56dbc604353cb3b8cf8cc70e448bb9ae56a272bef17a'
+# MIL-STD-2525C artwork as NASA WorldWind publishes it. Pinned by hash, fetched only when the zip is
+# not already in the repository root, so an air-gapped machine just places the file by hand.
+$SymbologyUrl    = 'https://worldwind.arc.nasa.gov/milstd2525c/rev1/milstd2525-symbols.zip'
+$SymbologySha256 = '69c3c6456a4afc69be457785228755ceb1b9430fbd7e06e4c2d87c101df06079'
 $Ports       = [ordered]@{ backend = 8000; frontend = 5173 }
 
 function Write-Step { param([string]$Text) Write-Host "`n==> $Text" -ForegroundColor Cyan }
@@ -742,16 +746,25 @@ function Invoke-Symbology {
 
     $archive = Join-Path $RepoRoot 'milstd2525-symbols.zip'
     if (-not (Test-Path $archive)) {
-        Write-Bad "Not found: $archive"
-        Write-Host ''
-        Write-Host '    Copy milstd2525-symbols.zip (the package NASA WorldWind ships) into the'
-        Write-Host '    repository root and run this again. Nothing is downloaded; the file has to'
-        Write-Host '    be placed there by hand, which is what an air-gapped install requires.'
-        Write-Host ''
-        Write-Host '    Without it the symbology panel still works: frames, colours, status,'
-        Write-Host '    echelon and headquarters marks are drawn by the built-in renderer, and only'
-        Write-Host '    the inner function icon is a lettered stand-in.'
-        return
+        Write-Step "Downloading the artwork ($SymbologyUrl, ~21 MB)"
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Invoke-WebRequest $SymbologyUrl -OutFile "$archive.part" -UseBasicParsing
+            $hash = (Get-FileHash "$archive.part" -Algorithm SHA256).Hash.ToLower()
+            if ($hash -ne $SymbologySha256) { Remove-Item "$archive.part"; throw "checksum mismatch ($hash)" }
+            Move-Item -Force "$archive.part" $archive
+            Write-Ok 'Downloaded and verified'
+        } catch {
+            Write-Bad "Download failed: $($_.Exception.Message)"
+            Write-Host ''
+            Write-Host '    No network here? Copy milstd2525-symbols.zip into the repository root by'
+            Write-Host "    hand (from $SymbologyUrl) and run this again."
+            Write-Host ''
+            Write-Host '    Without it the symbology panel still works: frames, colours, status,'
+            Write-Host '    echelon and headquarters marks are drawn by the built-in renderer, and only'
+            Write-Host '    the inner function icon is a lettered stand-in.'
+            return
+        }
     }
 
     $target = Join-Path $FrontendDir 'public\symbology'
